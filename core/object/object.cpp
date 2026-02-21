@@ -737,22 +737,25 @@ void Object::setvar(const Variant &p_key, const Variant &p_value, bool *r_valid)
 }
 
 Variant Object::callv(const StringName &p_method, const Array &p_args) {
-	const Variant **argptrs = nullptr;
+    const Variant **argptrs = nullptr;
 
-	if (p_args.size() > 0) {
-		argptrs = (const Variant **)alloca(sizeof(Variant *) * p_args.size());
-		for (int i = 0; i < p_args.size(); i++) {
-			argptrs[i] = &p_args[i];
-		}
-	}
+    if (p_args.size() > 0) {
+        argptrs = (const Variant **)alloca(sizeof(Variant *) * p_args.size());
+        for (int i = 0; i < p_args.size(); i++) {
+            argptrs[i] = &p_args[i];
+        }
+    }
 
-	Callable::CallError ce;
-	const Variant ret = callp(p_method, argptrs, p_args.size(), ce);
-	if (ce.error != Callable::CallError::CALL_OK) {
-		ERR_FAIL_V_MSG(Variant(), vformat("Error calling method from 'callv': %s.", Variant::get_call_error_text(this, p_method, argptrs, p_args.size(), ce)));
-	}
-	return ret;
+    Callable::CallError ce;
+    const Variant ret = callp(p_method, argptrs, p_args.size(), ce);
+
+    if (ce.error != Callable::CallError::CALL_OK) {
+        String error_message = Variant::get_call_error_text(this, p_method, argptrs, p_args.size(), ce);
+        ERR_FAIL_V_MSG(Variant(), vformat("Error calling method from 'callv': %s.", error_message));
+    }aaa
+    return ret;
 }
+
 
 Variant Object::callp(const StringName &p_method, const Variant **p_args, int p_argcount, Callable::CallError &r_error) {
 	r_error.error = Callable::CallError::CALL_OK;
@@ -760,7 +763,7 @@ Variant Object::callp(const StringName &p_method, const Variant **p_args, int p_
 	if (p_method == CoreStringName(free_)) {
 //free must be here, before anything, always ready
 #ifdef DEBUG_ENABLED
-		if (p_argcount != 0) {
+		if (p_argcount != 0) {	
 			r_error.error = Callable::CallError::CALL_ERROR_TOO_MANY_ARGUMENTS;
 			r_error.expected = 0;
 			return Variant();
